@@ -1,28 +1,63 @@
 {
-    "bandH": 32,
+    "appearanceProfiles": [
+    ],
+    "bandH": 30,
+    "batteryAllowIdle": true,
+    "browserMedia": false,
     "clockSize": 17,
+    "dimOnSaver": true,
+    "displays": {
+        "Chimei Innolux Corporation 0x1540 · Samsung Electric Company SAMSUNG 0x01000E00": {
+            "mirror": false,
+            "monitors": {
+                "Chimei Innolux Corporation 0x1540": {
+                    "mode": "2560x1440@165.00",
+                    "position": "1920x0",
+                    "scale": 1.3333334
+                },
+                "Samsung Electric Company SAMSUNG 0x01000E00": {
+                    "mode": "1920x1080@60.00",
+                    "position": "0x0",
+                    "scale": 1
+                }
+            }
+        }
+    },
+    "energyOnAC": "performance",
+    "energyOnBattery": "power-saver",
     "favApps": [
         "google-chrome",
         "code",
         "spotify",
-        "discord"
+        "discord",
+        "antigravity-ide",
+        "ferdium",
+        "ai.storyteller.artcraft-launcher",
+        "brave-origin"
     ],
-    "flare": 13,
+    "flare": 12,
     "fontUI": "Adwaita Sans",
-    "hoverDelay": 135,
-    "idleW": 140,
+    "hoverDelay": 224,
+    "hoverPreview": true,
+    "idleW": 252,
     "islandGap": 4,
-    "language": "es",
-    "notchColor": "#000000",
+    "language": "en",
+    "learnLauncher": true,
+    "motionBlur": true,
+    "motionBlurSamples": 13,
+    "notchColor": "theme",
     "notchStyle": "notch",
     "reserveSpace": true,
     "roundMax": 30,
-    "scrimAlpha": 0,
-    "showAppName": false,
+    "saverBrightness": 40,
+    "scrimAlpha": 0.28183051215277777,
+    "showAppName": true,
     "showArch": false,
     "showBattery": false,
     "showDate": false,
     "showTray": true,
     "showWorkspaces": true,
-    "sideMargin": 16
+    "sideMargin": 4,
+    "stageEnabled": false,
+    "windowRounding": 10
 }

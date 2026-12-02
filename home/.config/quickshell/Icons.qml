@@ -34,6 +34,7 @@ Singleton {
     readonly property string coffee: "󰅶"
     readonly property string remote: "󰢹"
     readonly property string updates: ""
+    readonly property string download: "󰇚"   // md-download U+F01DA
     readonly property string pokeball: "󰐝"   // md-pokeball U+F041D
     readonly property string timer: "󰔛"      // md-timer U+F051B
     readonly property string alarm: "󰀠"      // md-alarm U+F0020

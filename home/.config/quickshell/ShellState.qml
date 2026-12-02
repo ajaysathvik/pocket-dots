@@ -376,7 +376,7 @@ Singleton {
     readonly property int notchBaseH: mode === "launcher" ? launcherH
         : mode === "btpair" ? (btKind === "display" ? 96 : 112)
         : mode === "overview" ? ovH
-        : mode === "control" ? 526
+        : mode === "control" ? 470
         : mode === "system" ? 420
         : mode === "network" || mode === "bluetooth" ? 412
         : mode === "power" ? 158
@@ -1265,21 +1265,133 @@ Singleton {
     // fit there without breaking the rule. A separate body does: it is born
     // behind the edge, stays INSIDE the band, and the notch stays the same size.
     //
-    // This is a SLOT, not a timer. Today two things fill it, and adding a third
-    // (a download, a build) is one more line in bubbleKind. The timer wins over
+    // This is a SLOT, not a timer. Today three things fill it: timer,
+    // download progress, and background pacman sync. The timer wins over
     // background work because you asked for the timer and the other just happens.
-    readonly property string bubbleKind: timerTotal > 0 ? "timer" : (busy ? "busy" : "")
+    readonly property string bubbleKind: timerTotal > 0 ? "timer"
+        : (dlActive ? "download" : (busy ? "busy" : ""))
     readonly property bool bubbleOn: bubbleKind !== ""
+    readonly property bool bubbleAlwaysWide: bubbleKind === "download"
     // -1 = indeterminate: we know it is still going, not how much is left.
     readonly property real bubbleProgress: (bubbleKind === "timer" && timerTotal > 0)
-        ? Math.max(0, Math.min(1, timerLeft / timerTotal)) : -1
+        ? Math.max(0, Math.min(1, timerLeft / timerTotal))
+        : (bubbleKind === "download")
+            ? (dlDone ? 1 : (dlPct >= 0 ? Math.max(0, Math.min(1, dlPct / 100)) : -1))
+            : -1
     readonly property string bubbleIcon: bubbleKind === "timer"
         ? (timerDone ? Icons.alarm : (timerRunning ? Icons.timer : Icons.pause))
-        : Icons.sync
+        : (bubbleKind === "download")
+            ? (dlDone ? Icons.yes : Icons.download)
+            : Icons.sync
     readonly property string bubbleLabel: bubbleKind === "timer"
         ? (timerDone ? I18n.tr("¡Tiempo!") : timerClock(timerLeft))
-        : I18n.tr("Sincronizando")
+        : (bubbleKind === "download")
+            ? dlCompactLabel
+            : I18n.tr("Sincronizando")
     readonly property bool bubbleAlert: timerDone
+
+    // ── active downloads (browser / ~/Downloads watcher + IPC) ──
+    property bool dlAutoActive: false
+    property bool dlAutoDone: false
+    property real dlAutoPct: -1
+    property string dlAutoSize: ""
+    property string dlAutoSpeed: ""
+    property string dlAutoName: ""
+    property string dlAutoDir: ""
+    property int dlAutoCount: 0
+    property bool dlAutoDismissed: false
+
+    property bool dlIpcActive: false
+    property bool dlIpcDone: false
+    property real dlIpcPct: -1
+    property string dlIpcName: ""
+
+    readonly property bool dlActive: dlIpcActive || (dlAutoActive && !dlAutoDismissed)
+    readonly property bool dlDone: dlIpcActive ? dlIpcDone : dlAutoDone
+    readonly property real dlPct: dlIpcActive ? dlIpcPct : dlAutoPct
+    readonly property string dlName: dlIpcActive ? dlIpcName : dlAutoName
+    readonly property string dlDir: dlAutoDir !== "" ? dlAutoDir : (root.home + "/Downloads")
+
+    readonly property string dlCompactLabel: {
+        if (dlDone) return "100%";
+        if (dlPct >= 0) return Math.round(dlPct) + "%";
+        if (!dlIpcActive && dlAutoSize !== "") return dlAutoSize;
+        return "...";
+    }
+    readonly property string dlDetailLabel: {
+        const base = dlCompactLabel;
+        const speed = (!dlIpcActive && !dlDone && dlAutoSpeed !== "") ? (" · " + dlAutoSpeed) : "";
+        if (dlName === "") return base + speed;
+        const shortName = dlName.length > 20 ? (dlName.slice(0, 17) + "...") : dlName;
+        return base + speed + " · " + shortName;
+    }
+
+    Timer {
+        id: dlIpcDoneTimer
+        interval: 3500
+        onTriggered: {
+            root.dlIpcActive = false;
+            root.dlIpcDone = false;
+        }
+    }
+
+    function dlSet(pct, name) {
+        dlIpcDoneTimer.stop();
+        root.dlIpcActive = true;
+        root.dlIpcDone = false;
+        root.dlIpcPct = isFinite(pct) ? Math.max(-1, Math.min(100, pct)) : -1;
+        if (name !== undefined && name !== null) root.dlIpcName = String(name);
+    }
+    function dlFinish(name) {
+        root.dlIpcActive = true;
+        root.dlIpcDone = true;
+        root.dlIpcPct = 100;
+        if (name !== undefined && name !== null && String(name) !== "") root.dlIpcName = String(name);
+        dlIpcDoneTimer.restart();
+    }
+    function dlClear() {
+        dlIpcDoneTimer.stop();
+        root.dlIpcActive = false;
+        root.dlIpcDone = false;
+        if (root.dlAutoActive) root.dlAutoDismissed = true;
+    }
+    function dlOpenDir() {
+        Quickshell.execDetached(["xdg-open", root.dlDir]);
+    }
+
+    Timer {
+        id: dlRestart
+        interval: 2000
+        onTriggered: dlProc.running = true
+    }
+    Process {
+        id: dlProc
+        command: [root.home + "/.config/quickshell/scripts/downloads.py"]
+        running: true
+        onExited: dlRestart.restart()
+        stdout: SplitParser {
+            onRead: function (line) {
+                try {
+                    const j = JSON.parse(line);
+                    const wasActive = root.dlAutoActive;
+                    const newActive = !!j.active;
+                    const newName = String(j.name || "");
+                    if (newActive && (!wasActive || (newName !== "" && newName !== root.dlAutoName)))
+                        root.dlAutoDismissed = false;
+                    if (!newActive)
+                        root.dlAutoDismissed = false;
+                    root.dlAutoActive = newActive;
+                    root.dlAutoDone = !!j.done;
+                    root.dlAutoPct = (j.pct !== undefined && j.pct !== null) ? Number(j.pct) : -1;
+                    root.dlAutoSize = String(j.sizeText || "");
+                    root.dlAutoSpeed = String(j.speed || "");
+                    root.dlAutoName = newName;
+                    root.dlAutoDir = String(j.dir || "");
+                    root.dlAutoCount = Number(j.count || 0);
+                } catch (e) {}
+            }
+        }
+    }
 
     // "I am doing something and it is taking a while." Only the sync you ask
     // for with a right-click on the updates, not the automatic check every five

@@ -223,23 +223,19 @@ Item {
                     onActivated: ShellState.togglePokeTheme()
                 }
                 // `on` is always false on purpose: the other tiles switch something on
-                // and the colour says whether it is on, but this one is a door, not a
-                // switch. Painting it on would promise a state that does not exist.
+                // and the colour says whether it is on, but these are doors, not
+                // switches. Painting them on would promise a state that does not exist.
                 Toggle {
                     icon: Icons.calendar; label: I18n.tr("Calendario"); idx: 7
                     on: false
                     panel: "calendar"
                 }
+                Toggle {
+                    icon: Icons.power; label: I18n.tr("Energía"); idx: 8
+                    on: false
+                    panel: "power"
+                }
             }
-
-            // ---- the pokemon team ----
-            // A spacer on EACH side instead of a single one on top: the spare air
-            // between the switches and the weather is shared out, and the strip
-            // floats in its gap instead of sticking to the grid above, where it
-            // would read as one more row of switches.
-            Item { Layout.fillHeight: true }
-
-            PokeTeamStrip {}
 
             Item { Layout.fillHeight: true }
 
@@ -277,14 +273,7 @@ Item {
                 }
             }
 
-            // ---- the two doors: performance and GitHub ----
-            // A row of its own and NOT inside the weather one. With both cards up
-            // there, that row asked for 506 px and this column is declared at 410:
-            // the RowLayout widened it to 474, and it took those 64 px from the
-            // notifications column (218 instead of 282), which came out squeezed
-            // against the edge, with the slider percentages treading on the
-            // separator and the weather compressed until it vanished. They share
-            // the width between the two instead of measuring a fixed 222.
+            // ---- performance ----
             RowLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: 10
@@ -340,104 +329,6 @@ Item {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: ShellState.togglePanel("system")
-                    }
-                }
-
-                // Same idea as the one above, and the same shape on purpose: a
-                // glance (the last twelve weeks, the total and the streak) and a door
-                // to the whole panel. The squares take pywal's accent, not GitHub's
-                // green, so it does not look bolted on.
-                Rectangle {
-                    id: githubLink
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 42
-                    radius: 13
-                    color: githubMa.containsMouse
-                        ? Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.14)
-                        : Colors.fill3
-                    border.width: 1
-                    border.color: githubMa.containsMouse
-                        ? Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.26)
-                        : Colors.hairline
-                    Behavior on color { ColorAnimation { duration: Appearance.mQuick; easing.type: Easing.OutQuad } }
-
-                    // The last twelve columns of the big grid. If the data has not
-                    // arrived yet, this is an empty array and nothing is painted:
-                    // the card is still a valid door.
-                    readonly property var mini: (ShellState.github.weeks || []).slice(-12)
-
-                    RowLayout {
-                        anchors { fill: parent; leftMargin: 12; rightMargin: 10 }
-                        spacing: 8
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 0
-                            Text {
-                                text: I18n.tr("GitHub")
-                                color: githubMa.containsMouse ? Colors.accentInk : Colors.label
-                                font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXXS
-                                font.weight: Font.DemiBold
-                            }
-                            Text {
-                                text: ShellState.github.stale
-                                    ? I18n.tr("sin conexión")
-                                    : I18n.tr("{0}  ·  racha {1}",
-                                              ShellState.github.total || 0,
-                                              ShellState.github.streak || 0)
-                                color: Colors.label3
-                                font.family: Appearance.fontUI; font.pixelSize: 8
-                                font.features: ({ "tnum": 1 })
-                            }
-                        }
-
-                        // The grid in miniature: 12 columns of 3 px. It has no mouse
-                        // over it and counts nothing; that is what the panel is for.
-                        Item {
-                            implicitWidth: 12 * 4 - 1
-                            implicitHeight: 7 * 4 - 1
-                            Repeater {
-                                model: githubLink.mini.length
-                                Item {
-                                    id: miniCol
-                                    required property int index
-                                    readonly property var niveles: githubLink.mini[index] || []
-                                    x: index * 4
-                                    width: 3
-                                    height: 7 * 4 - 1
-                                    Repeater {
-                                        model: 7
-                                        Rectangle {
-                                            required property int index
-                                            y: index * 4
-                                            width: 3; height: 3; radius: 1
-                                            readonly property int lvl:
-                                                miniCol.niveles[index] !== undefined
-                                                    ? miniCol.niveles[index] : -1
-                                            color: lvl < 0 ? "transparent"
-                                                 : lvl === 0 ? Colors.fill3
-                                                 : Qt.rgba(Colors.accent.r, Colors.accent.g,
-                                                           Colors.accent.b,
-                                                           [0, 0.30, 0.52, 0.74, 1.0][lvl])
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        Text {
-                            text: "›"
-                            color: githubMa.containsMouse ? Colors.accentInk : Colors.label3
-                            font.family: Appearance.fontUI; font.pixelSize: 20
-                        }
-                    }
-
-                    MouseArea {
-                        id: githubMa
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: ShellState.togglePanel("github")
                     }
                 }
             }
@@ -614,6 +505,7 @@ Item {
                                 Layout.preferredWidth: 22
                                 Layout.preferredHeight: 22
                                 Layout.alignment: Qt.AlignTop
+                                cache: false
                                 source: nrow.modelData.image && nrow.modelData.image.length > 0
                                     ? nrow.modelData.image
                                     : Quickshell.iconPath(nrow.modelData.appIcon, "dialog-information")
@@ -627,6 +519,7 @@ Item {
                                 spacing: 2
                                 Text {
                                     Layout.fillWidth: true
+                                    visible: text.length > 0
                                     text: nrow.modelData.appName || ""
                                     color: nrow.modelData.urgency === NotificationUrgency.Critical ? Colors.crit : Colors.label3
                                     elide: Text.ElideRight

@@ -91,7 +91,7 @@ Item {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: Appearance.clockNudge(Config.clockSize)
-                    text: Qt.formatDateTime(ShellState.now, "HH:mm")
+                    text: Qt.formatDateTime(ShellState.now, "h:mm AP")
                     color: Colors.label
                     font.family: Appearance.fontClock
                     font.pixelSize: Appearance.clockPixelSize(Config.clockSize)
@@ -281,7 +281,7 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: Appearance.clockNudge(parent.pxPeek)
-                text: Qt.formatDateTime(ShellState.now, "HH:mm")
+                text: Qt.formatDateTime(ShellState.now, "h:mm AP")
                 color: Colors.label
                 font.family: Appearance.fontClock
                 font.pixelSize: Appearance.clockPixelSize(parent.pxPeek)
@@ -749,6 +749,7 @@ Item {
             Image {
                 Layout.preferredWidth: 34; Layout.preferredHeight: 34
                 Layout.alignment: Qt.AlignVCenter
+                cache: false
                 source: {
                     const n = notifLayer.n;
                     if (!n) return "";
@@ -781,6 +782,7 @@ Item {
 
             Text {
                 Layout.alignment: Qt.AlignVCenter
+                visible: text.length > 0
                 text: notifLayer.n ? (notifLayer.n.appName || "") : ""
                 color: Colors.accentInk
                 font.family: Appearance.fontUI; font.pixelSize: Appearance.fsXXS; font.weight: Font.Medium

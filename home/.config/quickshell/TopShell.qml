@@ -219,6 +219,14 @@ Scope {
             const secs = ShellState.parseDuration(spec);
             if (secs > 0) ShellState.timerStart(secs);
         }
+
+        // Download progress in the Dynamic Island satellite pill:
+        //   qs ipc call notch download 45 "file.zip"
+        //   qs ipc call notch downloadDone "file.zip"
+        //   qs ipc call notch downloadClear
+        function download(pct: real, label: string): void { ShellState.dlSet(pct, label); }
+        function downloadDone(label: string): void { ShellState.dlFinish(label); }
+        function downloadClear(): void { ShellState.dlClear(); }
     }
 
     // ═══════════════════════ la ventana ═══════════════════════
@@ -907,7 +915,8 @@ Scope {
                         SpringAnimation { spring: Appearance.sprPanel; damping: Appearance.dmpPanel; epsilon: Appearance.eppScale }
                     }
 
-                    readonly property bool wide: bubbleMa.containsMouse || ShellState.bubbleAlert
+                    readonly property bool isDl: ShellState.bubbleKind === "download"
+                    readonly property bool wide: bubbleMa.containsMouse || ShellState.bubbleAlert || ShellState.bubbleAlwaysWide
 
                     x: hiddenX + (shownX - hiddenX) * reveal
                     y: notch.gap + (root.barH - notch.gap - h) / 2
@@ -951,7 +960,8 @@ Scope {
                             }
                         }
                         ShapePath {
-                            strokeColor: ShellState.bubbleAlert ? Colors.crit : Colors.accent
+                            strokeColor: ShellState.bubbleAlert ? Colors.crit
+                                : (bubble.isDl ? Colors.ok : Colors.accent)
                             strokeWidth: 2.5
                             fillColor: "transparent"
                             capStyle: ShapePath.RoundCap
@@ -978,7 +988,8 @@ Scope {
                         x: (bubble.h - implicitWidth) / 2
                         anchors.verticalCenter: parent.verticalCenter
                         text: ShellState.bubbleIcon
-                        color: ShellState.bubbleAlert ? Colors.crit : Colors.label
+                        color: ShellState.bubbleAlert ? Colors.crit
+                            : (bubble.isDl ? Colors.ok : Colors.label)
                         font.family: Appearance.font
                         font.pixelSize: Appearance.fsS
                     }
@@ -987,8 +998,9 @@ Scope {
                         id: label
                         x: bubble.h + 2
                         anchors.verticalCenter: parent.verticalCenter
-                        text: ShellState.bubbleLabel
-                        color: Colors.label
+                        text: (bubble.isDl && bubbleMa.containsMouse)
+                            ? ShellState.dlDetailLabel : ShellState.bubbleLabel
+                        color: (bubble.isDl && ShellState.dlDone) ? Colors.ok : Colors.label
                         font.family: Appearance.fontUI
                         font.pixelSize: Appearance.fsS
                         font.weight: Font.DemiBold
@@ -1005,6 +1017,11 @@ Scope {
                         cursorShape: Qt.PointingHandCursor
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: function (m) {
+                            if (ShellState.bubbleKind === "download") {
+                                if (m.button === Qt.RightButton) ShellState.dlClear();
+                                else ShellState.dlOpenDir();
+                                return;
+                            }
                             if (ShellState.bubbleKind !== "timer") return;
                             if (m.button === Qt.RightButton) ShellState.timerClear();
                             else ShellState.timerToggle();

@@ -85,3 +85,6 @@ fi
 # not exist and the shell spits out "No such file or directory" at EVERY
 # session start; it showed on a clean machine before anything was installed.
 [ -r "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
+
+# Hermes Agent command
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac

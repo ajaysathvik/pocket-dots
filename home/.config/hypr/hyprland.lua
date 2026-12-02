@@ -42,6 +42,8 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 -- The names come from `hyprctl monitors`. The position is the top-left
 -- corner in ALREADY SCALED pixels, so if the left-hand one is 2560 wide at
 -- scale 1, the next one starts at 2560.
+hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "0x0", scale = 1 })
+hl.monitor({ output = "eDP-1", mode = "2560x1440@165", position = "1920x0", scale = 1.3333334 })
 
 
 ---------------------
@@ -159,7 +161,7 @@ hl.config({
         -- transparency lets the background leak in between the letters.
         active_opacity   = 1.0,
         inactive_opacity = 0.90,
-        dim_inactive     = true,
+        dim_inactive     = false,
         dim_strength     = 0.35,
         dim_special      = 0.5,
 
@@ -384,8 +386,11 @@ hl.animation({ leaf = "zoomFactor", enabled = true, speed = 1.3, bezier = "respu
 --
 -- It is not done here because the names belong to one particular machine and
 -- this file is shared by the laptop and the tower.
-for i = 1, 3 do
-    hl.workspace_rule({ workspace = tostring(i), persistent = true })
+for i = 1, 5 do
+    hl.workspace_rule({ workspace = tostring(i), persistent = (i <= 3), monitor = "eDP-1" })
+end
+for i = 6, 10 do
+    hl.workspace_rule({ workspace = tostring(i), monitor = "HDMI-A-1" })
 end
 
 
@@ -572,10 +577,11 @@ hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd("loginctl lock-session"))
 -- (wl-paste --watch stores it, up there in exec-once); all that changes is who
 -- paints it and who searches it.
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.global("quickshell:clipboard"))
+hl.bind(mainMod .. " + C",         hl.dsp.global("quickshell:clipboard"))
 
 -- Basics
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd("uwsm app -- " .. terminal))
-hl.bind(mainMod .. " + C", hl.dsp.window.close())
+hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("uwsm app -- " .. terminal))
+hl.bind(mainMod .. " + W", hl.dsp.window.close())
 hl.bind(mainMod .. " + M", hl.dsp.exit())
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("uwsm app -- " .. fileManager))
 
@@ -595,13 +601,13 @@ if ia_f then
 end
 -- First press: floating at 60 % and centred. Second: back to tiling.
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-float-centered.sh"))
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
+hl.bind(mainMod .. " + P", hl.dsp.global("quickshell:power"))      -- power menu (replaces pseudo)
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.config/quickshell/reload.sh"))
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("kitty --class pokemon-popup -e ~/.config/hypr/scripts/pokemon-popup.sh"))
 
 -- Quickshell (bar + notch). 'global' reaches the shell over IPC.
-hl.bind(mainMod .. " + R",         hl.dsp.global("quickshell:launcher"))   -- launcher from the notch
+hl.bind("ALT + Space",             hl.dsp.global("quickshell:launcher"))   -- launcher from the notch
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.global("quickshell:media"))      -- floating player
 hl.bind(mainMod .. " + N",         hl.dsp.global("quickshell:notchstyle")) -- toggles notch <-> island
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.global("quickshell:wallpaper"))  -- wallpaper picker
@@ -614,7 +620,7 @@ hl.bind(mainMod .. " + SHIFT + E", hl.dsp.global("quickshell:power"))      -- po
 -- things stay together: O brings one onto the screen, SHIFT+O opens the team.
 hl.bind(mainMod .. " + SHIFT + O", hl.dsp.global("quickshell:poke"))       -- pokémon team
 hl.bind(mainMod .. " + comma",     hl.dsp.global("quickshell:settings"))   -- Settings (like Cmd+, on macOS)
-hl.bind(mainMod .. " + A",         hl.dsp.global("quickshell:settings"))   -- alias of Super+,
+hl.bind(mainMod .. " + S",         hl.dsp.global("quickshell:settings"))   -- Settings
 -- Super+K used to open ~/.config/hypr/list_keybinds.sh: a rofi that parsed
 -- THIS very file (well, its .conf mirror) to show the list of shortcuts. But
 -- Settings > Shortcuts already did exactly that parsing, so they were two lists
@@ -622,7 +628,7 @@ hl.bind(mainMod .. " + A",         hl.dsp.global("quickshell:settings"))   -- al
 -- ever; what it opens now is the list that already lived in the notch.
 hl.bind(mainMod .. " + K",         hl.dsp.global("quickshell:keybinds"))   -- shortcut map (Settings > Shortcuts)
 
-hl.bind(mainMod .. " + W",         hl.dsp.global("quickshell:bar"))        -- hide/show the bar
+-- Removed Super+W -> quickshell:bar so Super+W can close windows without toggling the bar.
 
 -- Move the FOCUS with Super + Shift + arrows
 hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.focus({ direction = "l" }))
@@ -638,11 +644,22 @@ hl.bind(mainMod .. " + up",    hl.dsp.window.move({ direction = "u" }))
 hl.bind(mainMod .. " + down",  hl.dsp.window.move({ direction = "d" }))
 
 -- Workspaces with Super + [0-9], and send the window there with Super+Shift.
+-- Super + 1..5 switches paired workspaces across eDP-1 (1..5) and HDMI-A-1 (6..10).
 for i = 1, 10 do
     local key = i % 10  -- 10 goes on the 0 key
-    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i }))
-    hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
+    if i <= 5 then
+        hl.bind(mainMod .. " + " .. key, hl.dsp.exec_cmd("~/.config/hypr/scripts/paired-workspace.sh " .. i))
+    else
+        hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
+    end
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
+
+-- Lock/unlock the currently focused monitor's workspace so Super+1..5 only switches the other monitor
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-workspace-lock.sh"))
+
+-- Move the active window to the next monitor and ensure it is fullscreen
+hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("~/.config/hypr/scripts/move-monitor-fullscreen.sh"))
 
 -- Mouse wheel to switch workspace
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))

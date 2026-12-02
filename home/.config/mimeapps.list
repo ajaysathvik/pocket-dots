@@ -1,4 +1,3 @@
-
 [Default Applications]
 image/png=imv.desktop
 image/jpeg=imv.desktop
@@ -10,12 +9,15 @@ image/svg+xml=imv.desktop
 image/avif=imv.desktop
 image/heif=imv.desktop
 image/qoi=imv.desktop
-text/html=google-chrome.desktop
-x-scheme-handler/http=google-chrome.desktop
-x-scheme-handler/https=google-chrome.desktop
-x-scheme-handler/about=google-chrome.desktop
-x-scheme-handler/unknown=google-chrome.desktop
+text/html=brave-origin.desktop
+x-scheme-handler/http=brave-origin.desktop
+x-scheme-handler/https=brave-origin.desktop
+x-scheme-handler/about=brave-origin.desktop
+x-scheme-handler/unknown=brave-origin.desktop
 x-scheme-handler/discord=vesktop.desktop
 inode/directory=thunar.desktop
 x-directory/normal=thunar.desktop
 application/x-gnome-saved-search=thunar.desktop
+
+[Added Associations]
+video/matroska=mpv.desktop;
