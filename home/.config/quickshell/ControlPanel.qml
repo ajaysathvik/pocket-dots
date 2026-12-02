@@ -235,6 +235,12 @@ Item {
                     on: false
                     panel: "power"
                 }
+                Toggle {
+                    icon: ShellState.muted ? Icons.volMute : Icons.volHigh
+                    label: I18n.tr("Volumen"); idx: 9
+                    on: false
+                    panel: "audio"
+                }
             }
 
             Item { Layout.fillHeight: true }

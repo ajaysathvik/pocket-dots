@@ -57,7 +57,7 @@ Scope {
     // The panels that ask for the keyboard. It lives up here because it governs
     // TWO things that had to go together and did not: the layer's
     // keyboardFocus and the re-arming of the "click outside = close" grab.
-    readonly property var panelesConTeclado: ["launcher", "power", "network", "bluetooth",
+    readonly property var panelesConTeclado: ["launcher", "power", "network", "bluetooth", "audio",
                                               "overview", "system", "calendar", "github", "poke"]
     readonly property bool pideTeclado: root.panelesConTeclado.indexOf(ShellState.panel) >= 0
 
@@ -131,6 +131,7 @@ Scope {
     GlobalShortcut { name: "stage"; description: "Stage Manager"; onPressed: ShellState.toggleStage() }
     GlobalShortcut { name: "network"; description: "Network picker"; onPressed: ShellState.togglePanel("network") }
     GlobalShortcut { name: "bluetooth"; description: "Bluetooth devices"; onPressed: ShellState.togglePanel("bluetooth") }
+    GlobalShortcut { name: "audio"; description: "Audio and volume"; onPressed: ShellState.togglePanel("audio") }
     GlobalShortcut { name: "system"; description: "System status"; onPressed: ShellState.togglePanel("system") }
     GlobalShortcut { name: "calendar"; description: "Month calendar"; onPressed: ShellState.togglePanel("calendar") }
     GlobalShortcut { name: "github"; description: "GitHub activity"; onPressed: ShellState.togglePanel("github") }
@@ -150,6 +151,7 @@ Scope {
         function power(): void { ShellState.togglePanel("power"); }
         function network(): void { ShellState.togglePanel("network"); }
         function bluetooth(): void { ShellState.togglePanel("bluetooth"); }
+        function audio(): void { ShellState.togglePanel("audio"); }
         function system(): void { ShellState.togglePanel("system"); }
         function github(): void { ShellState.togglePanel("github"); }
         function poke(): void { ShellState.togglePanel("poke"); }

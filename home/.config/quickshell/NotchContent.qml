@@ -865,6 +865,14 @@ Item {
         BluetoothPanel { anchors.fill: parent }
     }
 
+    // ─────────────── audio: volume, devices & per-app mixer ───────────────
+    NotchLayer {
+        anchors.fill: parent
+        active: root.mode === "audio"
+        origin: 1   // opens from the control panel, on the right
+        AudioPanel { anchors.fill: parent }
+    }
+
     // ─────────────── power: power menu ───────────────
     NotchLayer {
         anchors.fill: parent

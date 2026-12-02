@@ -620,5 +620,14 @@ var pt = {
     "As": "Ás",
     "Élite": "Elite",
     "Alto Mando": "Elite dos Quatro",
-    "Campeón": "Campeão"
+    "Campeón": "Campeão",
+
+    // ─── painel de áudio ───
+    "Aplicación": "Aplicativo",
+    "Audio por aplicación": "Áudio por aplicativo",
+    "Entrada (Mic)": "Entrada (Mic)",
+    "Ninguna aplicación está reproduciendo audio": "Nenhum app reproduzindo áudio",
+    "Salida (Altavoz)": "Saída (Alto-falante)",
+    "Sin micrófono": "Sem microfone",
+    "Sin salida de audio": "Sem saída de áudio"
 };

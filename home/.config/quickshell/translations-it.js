@@ -630,4 +630,13 @@ var it = {
     "Élite": "Élite",
     "Alto Mando": "Superquattro",
     "Campeón": "Campione",
+
+    // ─── pannello audio ───
+    "Aplicación": "Applicazione",
+    "Audio por aplicación": "Audio per applicazione",
+    "Entrada (Mic)": "Ingresso (Mic)",
+    "Ninguna aplicación está reproduciendo audio": "Nessuna app sta riproducendo audio",
+    "Salida (Altavoz)": "Uscita (Altoparlante)",
+    "Sin micrófono": "Nessun microfono",
+    "Sin salida de audio": "Nessuna uscita audio"
 };

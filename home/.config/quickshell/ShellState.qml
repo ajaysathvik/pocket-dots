@@ -38,7 +38,7 @@ Singleton {
     // The notch is the desktop's entry point: panels unfold from it.
     // "" = none. Adding a new one = one more value here, its size in
     // notchW/notchH, and its layer in NotchContent.qml.
-    property string panel: ""     // "" | "control" | "system" | "launcher" | "power" | "network" | "bluetooth" | "overview" | "calendar" | "github" | "poke"
+    property string panel: ""     // "" | "control" | "system" | "launcher" | "power" | "network" | "bluetooth" | "audio" | "overview" | "calendar" | "github" | "poke"
     readonly property bool open: panel !== ""
 
     // The edge-revealed organiser is independent of the notch and remembers
@@ -107,6 +107,10 @@ Singleton {
     // that assign `root.panel` by hand (the ">" mode actions, openLauncher, the
     // toggle) and all of them would have to remember.
     onPanelChanged: {
+        if (root.panel !== "audio") {
+            root.audioInputOpen = false;
+            root.audioOutputOpen = false;
+        }
         if (root.panel !== "") {
             // A PANEL OPENS. Whatever expires with the gesture that caused it
             // -volume, brightness, workspace, song, notification- is dropped:
@@ -242,6 +246,7 @@ Singleton {
         : mode === "control" ? 1080
         : mode === "system" ? 920
         : mode === "network" || mode === "bluetooth" ? 470
+        : mode === "audio" ? 490
         : mode === "power" ? 520
         : mode === "calendar" ? 350
         // 53 columns of 9 px with 2 of air = 581, plus the column of weekday
@@ -367,11 +372,41 @@ Singleton {
     // someone to remove a spacer. Now there is a single list and it lives here,
     // so adding a panel face does not rely on remembering.
     readonly property var carasDePanel: ["launcher", "btpair", "overview", "control", "system",
-                                         "network", "bluetooth", "power", "calendar", "github",
+                                         "network", "bluetooth", "audio", "power", "calendar", "github",
                                          "poke", "evo", "shiny"]
     readonly property int notchGapDeCara: root.carasDePanel.indexOf(root.mode) >= 0 ? root.notchTopGap : 0
 
     readonly property int notchH: root.notchBaseH + root.notchGapDeCara
+
+    property bool audioInputOpen: false
+    property bool audioOutputOpen: false
+    readonly property int audioH: {
+        const vs = Pipewire.nodes ? Pipewire.nodes.values : [];
+        let sinks = 0, sources = 0, streams = 0;
+        for (let i = 0; i < vs.length; i++) {
+            const n = vs[i];
+            if (!n.audio) continue;
+            if (n.isStream) {
+                if ((n.type & PwNodeType.AudioOutStream) === PwNodeType.AudioOutStream) {
+                    const app = n.properties ? String(n.properties["application.name"] || "") : "";
+                    const nname = String(n.name || "").toLowerCase();
+                    if (app.toLowerCase() !== "quickshell" && nname.indexOf("quickshell") !== 0)
+                        streams++;
+                }
+            } else if (n.isSink) {
+                sinks++;
+            } else if (String(n.name || "").indexOf(".monitor") < 0) {
+                sources++;
+            }
+        }
+        const appsH = streams > 0 ? (48 * streams) : 36;
+        const inDropH = (root.audioInputOpen && sources > 0) ? (36 * sources + 12) : 0;
+        const outDropH = (root.audioOutputOpen && sinks > 0) ? (36 * sinks + 12) : 0;
+        const raw = 304 + appsH + inDropH + outDropH;
+        const s = root.focusedScreen;
+        const cap = Math.max(470, Math.round(((s && s.height > 0) ? s.height : 1080) * 0.72));
+        return Math.min(cap, raw);
+    }
 
     readonly property int notchBaseH: mode === "launcher" ? launcherH
         : mode === "btpair" ? (btKind === "display" ? 96 : 112)
@@ -379,6 +414,7 @@ Singleton {
         : mode === "control" ? 470
         : mode === "system" ? 420
         : mode === "network" || mode === "bluetooth" ? 412
+        : mode === "audio" ? root.audioH
         : mode === "power" ? 158
         : mode === "calendar" ? 320
         : mode === "github" ? 318

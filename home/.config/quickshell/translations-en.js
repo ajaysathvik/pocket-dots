@@ -648,4 +648,13 @@ var en = {
     "Élite": "Elite",
     "Alto Mando": "Elite Four",
     "Campeón": "Champion",
+
+    // ─── audio panel ───
+    "Aplicación": "Application",
+    "Audio por aplicación": "App-Based Audio",
+    "Entrada (Mic)": "Input (Mic)",
+    "Ninguna aplicación está reproduciendo audio": "No apps playing audio",
+    "Salida (Altavoz)": "Output (Speaker)",
+    "Sin micrófono": "No microphone",
+    "Sin salida de audio": "No audio output"
 };
