@@ -814,6 +814,23 @@ Singleton {
     // asked once and from then on the events rule.
     property string focusedMon: ""
 
+    // ───────────────── workspace lock (per-monitor) ─────────────────
+    // Written by ~/.config/hypr/scripts/toggle-workspace-lock.sh; holds the
+    // name of the monitor whose workspace switching is locked (e.g. "eDP-1"),
+    // or "" when unlocked.
+    property string lockedMonitor: ""
+    readonly property string _lockFilePath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/hypr-locked-monitor"
+
+    FileView {
+        id: lockedMonitorFile
+        path: root._lockFilePath
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoadFailed: root.lockedMonitor = ""
+        onLoaded: root.lockedMonitor = lockedMonitorFile.text().trim()
+    }
+
     // The same idea but as a screen object, which is what the loose surfaces
     // (wallpaper picker, media controls) ask for in order to appear only where
     // you are looking. If the focus is not known yet, the first screen: better

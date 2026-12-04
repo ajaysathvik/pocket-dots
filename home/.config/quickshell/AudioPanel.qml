@@ -544,7 +544,7 @@ Item {
                             count: 7
                             level: sourcePeak.peak
                             active: root.active && !!root.source && !root.micMuted
-                            barColor: Colors.ok
+                            barColor: Colors.accent
                         }
                         Item { Layout.fillWidth: true }
                         PillSwitch {
@@ -591,7 +591,6 @@ Item {
                         PillSwitch {
                             checked: !!root.sink && !ShellState.muted
                             enabled: !!root.sink
-                            activeColor: Colors.ok
                             onToggled: ShellState.toggleMute()
                         }
                     }

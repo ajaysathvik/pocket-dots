@@ -13,6 +13,7 @@ Item {
     // Overridable ON PURPOSE: TopShell passes it the idle face on the screens
     // that do not have focus. By default, whatever ShellState says.
     property string mode: ShellState.mode
+    property bool screenLocked: false
 
     // ─────────────── idle / media ───────────────
     // Fixed two-pole structure, so nothing jumps when the state changes:
@@ -22,6 +23,16 @@ Item {
     NotchLayer {
         anchors.fill: parent
         active: root.mode === "media" || root.mode === "idle"
+
+        // ---- left pole at rest / media: workspace lock status ----
+        Text {
+            anchors { left: parent.left; leftMargin: 15; verticalCenter: parent.verticalCenter }
+            text: root.screenLocked ? Icons.lock : Icons.lockOpen
+            color: root.screenLocked ? Colors.crit : Colors.label4
+            Behavior on color { ColorAnimation { duration: Appearance.mQuick; easing.type: Easing.OutCubic } }
+            font.family: Appearance.font
+            font.pixelSize: Appearance.fsM
+        }
 
         // ---- time (+ date if enabled) ----
         // Centred: at rest there is only one piece of data, so anchoring it to

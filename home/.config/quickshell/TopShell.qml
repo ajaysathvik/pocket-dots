@@ -229,6 +229,7 @@ Scope {
         function download(pct: real, label: string): void { ShellState.dlSet(pct, label); }
         function downloadDone(label: string): void { ShellState.dlFinish(label); }
         function downloadClear(): void { ShellState.dlClear(); }
+        function workspaceLock(mon: string): void { ShellState.lockedMonitor = String(mon || "").trim(); }
     }
 
     // ═══════════════════════ la ventana ═══════════════════════
@@ -1170,6 +1171,7 @@ Scope {
 
                     NotchContent {
                         mode: win.faceMode
+                        screenLocked: ShellState.lockedMonitor !== "" && ShellState.lockedMonitor === win.modelData.name
                         x: root.island ? 0 : notch.fl
                         y: 0
                         width: notch.nw

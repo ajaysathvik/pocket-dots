@@ -26,6 +26,7 @@ Singleton {
     readonly property string bluetooth: "󰂯"
     readonly property string image: "󰋩"
     readonly property string lock: "󰌾"
+    readonly property string lockOpen: "󰿇" // md-lock-open-variant-outline U+F0FC7
     readonly property string github: ""   // fa-github U+F09B
     readonly property string play: "󰐊"
     readonly property string pause: "󰏤"
